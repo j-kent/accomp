@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A play-along accompaniment tool for guitarists and other musicians, similar to a simple Band-in-a-Box or a home keyboard's auto accompaniment. Choose a genre, vibe, tempo and key, build song sections from chord blocks, transpose with a button, and play along with synthesized drums, bass, keys and a genre color instrument such as steel guitar or fiddle.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Michroma&family=Share+Tech+Mono&display=swap">
 <style>
-:root{--sans:Helvetica,"Helvetica Neue",Arimo,Arial,sans-serif;--brand:"Michroma","Eurostile","Microgramma",var(--sans);--bg:#1d1f23;--panel:#2a2d33;--ink:#e9eaee;--dim:#a2a7b1;--line:#434851;--accent:#3fc4b8;--on:#062422;--purple:#a58cf0;--hit:#c4b0ff;--hitink:#21143f;--onbg:#4a4f66;--onink:#fff;--online:#c4b0ff;--drums:#f2716b;--bass:#ecd683;--keys:#4fd0c4;--extra:#b39bff;color-scheme:dark}
+:root{--sans:Helvetica,"Helvetica Neue",Arimo,Arial,sans-serif;--brand:"Michroma","Eurostile","Microgramma",var(--sans);--bg:#121316;--panel:#1d1f23;--ink:#e9eaee;--dim:#a2a7b1;--line:#383c45;--accent:#3fc4b8;--on:#062422;--purple:#a58cf0;--hit:#c4b0ff;--hitink:#21143f;--onbg:#4a4f66;--onink:#fff;--online:#c4b0ff;--drums:#f2716b;--bass:#ecd683;--keys:#4fd0c4;--extra:#b39bff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--sans)}
 button,input,select{font:inherit;color:inherit}
@@ -105,7 +105,7 @@ body #play{padding-block:0}
 body #palette>span{font-size:11px}
 /* subtle LCD glass: play readout, tempo and chord entries */
 body #now,body #tempo,body .chord input[data-f=text]{
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),linear-gradient(#24332f,#2b3b36);
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),linear-gradient(#252e2d,#2c3635);
   border:1px solid #131a18;border-radius:3px;box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.07);
   color:#bfeee0;font-family:"Share Tech Mono",ui-monospace,Menlo,monospace;font-weight:400;text-shadow:0 0 5px rgba(120,230,205,.35)}
 body .chord input[data-f=text]::placeholder{color:rgba(191,238,224,.35)}
@@ -129,7 +129,7 @@ body .kebab>button{min-width:36px;font-size:20px;line-height:1}
 .menu button{text-align:left}
 /* beat lights: red LEDs, dim when off, glowing on the beat */
 body #dots{gap:7px;height:40px;align-items:center}
-body #dots i{background:radial-gradient(circle at 35% 30%,#8a3a38,#431315 60%,#2a0a0c);box-shadow:0 0 0 1px #0d0f10,inset 0 -1px 2px rgba(0,0,0,.5)}
+body #dots i{background:radial-gradient(circle at 35% 30%,#4a2422,#210a0b 60%,#140506);box-shadow:0 0 0 1px #0d0f10,inset 0 -1px 2px rgba(0,0,0,.5)}
 body #dots i.on{background:radial-gradient(circle at 35% 30%,#ffd0c8,#ff3b30 45%,#c4100c);box-shadow:0 0 0 1px #4a0d0b,0 0 6px 1px rgba(255,59,48,.75),0 0 12px 2px rgba(255,59,48,.3)}
 /* one field-label style everywhere, as in the song sections: small, grey, above the control */
 body label.f,body .flabel,body .reverb>div,body .reverb label{font-size:13px;font-weight:400;line-height:1.4;color:var(--dim)}
@@ -144,9 +144,12 @@ body .top{background:repeating-linear-gradient(#0e0f11 0 3px,#4a4e56 3px 4px,var
 body .top .wrap{padding-bottom:10px}
 body .grille{background:none}
 body .top h1,body .top .saves{background:var(--panel);border:1px solid var(--line);border-radius:4px}
-body .top h1{padding:4px 12px}
+body .top h1{padding:0 11px 8px 12px;text-align:center}
 body .top .saves{padding:8px}
-body h1{text-transform:none}/* a switched-off option has to read as off-limits at a glance */
+body h1{text-transform:none}
+/* raised plastic lettering, like a keyboard nameplate: lit from above, with a thick lower edge */
+body h1 span{display:inline-block;background:linear-gradient(180deg,#fff 20%,#e4e6ea 48%,#b4b8c1 80%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -1px 0 rgba(255,255,255,.3)) drop-shadow(0 1px 0 #6a6f79) drop-shadow(0 1px 0 #101114) drop-shadow(0 2px 2px rgba(0,0,0,.55))}/* a switched-off option has to read as off-limits at a glance */
 </style>
 </head>
 <body>
@@ -174,7 +177,7 @@ h1{font:700 26px/1 var(--sans);margin:0;margin-right:auto}
 #dots i.on{background:var(--hit);box-shadow:0 0 0 1px var(--hitink)}
 </style>
 <header class="top"><div class="wrap">
-  <h1>accomp.</h1>
+  <h1><span>accomp.</span></h1>
   <div class="grille" aria-hidden="true"></div>
   <div class="saves">
     <div><input id="songName" maxlength="60" placeholder="Song name" aria-label="Song name" autocomplete="off"><button id="saveBtn" disabled>Save</button></div>
@@ -410,7 +413,7 @@ const chordName=c=>c?NOTES[c.r]+(SPELL[c.q]||c.q)+(c.b!=null?'/'+NOTES[c.b]:''):
 const VIBES={chill:{name:'Chill',tier:1,level:.85,bright:.75,verb:.22},groovy:{name:'Groovy',tier:2,level:.95,bright:1,verb:.14},energetic:{name:'Energetic',tier:3,level:1.1,bright:1.3,verb:.1},dreamy:{name:'Dreamy',tier:1,level:.7,bright:.65,verb:.55}};
 /* vibes that bring their own sparse patterns and sounds to every genre */
 let EXTRA;
-/* drum lanes: k kick, s snare, r rim, h hat, o open hat, d ride, c clap, p shaker, t tom, g conga, b bell, u brush tap. 16 sixteenths per bar */
+/* drum lanes: k kick, s snare, r rim, h hat, o open hat, d ride, c clap, p shaker, t tom, g conga, b bell, u brush tap, n finger snap. 16 sixteenths per bar */
 const D=(n,e,o)=>({n,e,o}), P=(n,e,s,s2)=>({n,e,s:[s,s2||s]});
 const x4='x...x...x...x...', e8='x.o.x.o.x.o.x.o.', s24='....x.......x...', e16='xgogxgogxgogxgog', off='..x...x...x...x.';
 const G={
@@ -483,6 +486,14 @@ G.country.drums.splice(G.country.drums.findIndex(p=>p.e===2),0,{...D('Basic shuf
 /* double time: kick on every beat, snare on every "and", with the sixteenths shuffled (sw16) */
 G.country.drums.splice(G.country.drums.findIndex(p=>p.n==='Basic shuffle')+1,0,{...D('Double-time shuffle',2,{k:'x...x...x...x...',s:'..x...x...x...x.',h:'xoxoxoxoxoxoxoxo'}),sw16:.66});
 
+/* 80s groove from a George Michael verse the user supplied: accented eighths on the hat, kick on 1 and the "and" of 2,
+   cross-stick and finger snap on 4. A four-bar phrase: two plain bars, then two with a sixteenth pickup on beat 1.
+   xd patterns are listed after the usual ones, so songs already saved keep their drum choice */
+{const bar=h=>({k:'x.....x.........',r:'............x...',n:'............x...',h}),a=bar('x.o.x.o.x.o.x.o.'),b=bar('x.oox.o.x.o.x.o.');
+G.newwave.xd=[{...D('Something sacred',1,a),bars:[a,a,b,b]}];
+/* bass on both kick hits of that groove */
+G.newwave.xb=[P('One and two',1,'R-----R-----....')]}
+
 /* one acoustic and one electric sound per instrument, chosen for the whole app */
 const SOUNDS={drums:{label:'Drum kit',acoustic:'Acoustic',electric:'TR-808'},bass:{label:'Bass',upright:'Upright',finger:'Electric'},keys:{label:'Keys',grand:'Piano',epiano:'Electric',synth:'Synth'}};
 const soundDefaults=()=>({drums:'acoustic',bass:'upright',keys:'grand',extra:''});
@@ -500,7 +511,7 @@ function presets(genre,vibe){
     const seen=new Set();
     return (x?x[k].concat(list):list).filter(p=>!seen.has(p.n)&&seen.add(p.n)).slice(0,g[k].length).map(p=>({n:p.n,pat:p}));
   };
-  return cache[id]={drums:pick('drums'),bass:pick('bass'),keys:pick('keys').concat(FAST_KEYS.map(p=>({n:p.n,pat:p})))};
+  return cache[id]={drums:pick('drums').concat((g.xd||[]).map(p=>({n:p.n,pat:p}))),bass:pick('bass').concat((g.xb||[]).map(p=>({n:p.n,pat:p}))),keys:pick('keys').concat(FAST_KEYS.map(p=>({n:p.n,pat:p})))};
 }
 
 /* ---------- the extra part: two color instruments per genre ---------- */
@@ -778,6 +789,8 @@ const TRIM={upright:2,finger:2.5,grand:1.35,steel:.8,fiddle:.85,eguitar:.8,strin
 
 function drum(lane,t,v,dest){
   if(rec){if(dest!==master||!master)rec.push({k:'drums',t,v,lane});return}
+  /* finger snap (lane n): no recording of one in the sound set, so it is made here for both engines */
+  if(lane==='n'){const d=dest||buses.drums;hiss(t,.012,'highpass',3500,.7,v*.3,d);hiss(t+.003,.075,'bandpass',2300,3.5,v*.9,d);return}
   if(dest!==master){
     const key=drumKey(lane,t,v),kit=S.sound.drums==='electric'?'e':'d';
     if(sample(kit+key,key,t,lane==='x'?1.6:lane==='w'?.14:lane==='d'||lane==='o'?.5:.35,v*(lane==='w'?.3:lane==='u'?.35:lane==='h'||lane==='p'?.6:1),buses.drums))return;
@@ -851,7 +864,7 @@ const PAD_BY_GENRE={newwave:90};
 const program=s=>s==='synth'?SYNTH_BY_GENRE[S.genre]??90:s==='pads'?PAD_BY_GENRE[S.genre]??89:SAMPLED[s];
 /* recorded TR-808 kit for the TR-808 setting. Anything that fails to load stays synthesized */
 const KIT808='21_FluidR3_GM_sf2_file';
-const DRUMKEYS={k:36,s:38,u:38,r:37,h:42,o:46,d:51,x:49,w:49,c:39,p:70,b:56};
+const DRUMKEYS={k:36,s:38,u:38,r:37,h:42,o:46,d:51,x:49,w:49,c:39,p:70,b:56,n:39};
 const drumKey=(lane,t,v)=>lane==='t'?(v>.75?47:43):lane==='g'?(t%.5<.25?63:64):DRUMKEYS[lane];
 const presetsWAF={}; /* id -> {state:'loading'|'ready'|'failed', data} */
 let waf=null,wafScript=null,decoder=null;
@@ -986,6 +999,7 @@ function scheduleStep(){
   const lastBar=pos.rep===sec.repeat-1&&inSec>=total-4&&total>=16;
   /* big chorus fills: one beat at the end of every 4 bars, two beats to finish the section */
   const at=pos.rep*total+inSec,end=sec.repeat*total;
+  const lanes=dp.pat.bars?dp.pat.bars[bar%dp.pat.bars.length]:dp.pat.o;
   const big=lift&&S.fills?(end>=16&&at>=end-8?8:at%64>=60?4:0):0;
   if(big){
     const k=big===8?at-(end-8):at%64-60,hits=big===8?'sssstttt':'sstt';
@@ -993,9 +1007,9 @@ function scheduleStep(){
     if(k%4===0)drum('k',t,.9*level);
   }else if(S.fills&&lastBar){
     const k=inSec-(total-4),soft=vibeNow().tier===1;
-    if(dp.pat.o.k&&dp.pat.o.k[s]!=='.'&&dp.pat.o.k[s])drum('k',t,.8*level);
+    if(lanes.k&&lanes.k[s]!=='.'&&lanes.k[s])drum('k',t,.8*level);
     if(!soft||k%2===0)drum(k<2?'s':'t',t,(k<2?.55:k<3?.9:.7)*(soft?.6:1)*level);
-  }else for(const[l,str]of Object.entries(dp.pat.o)){const c=lift&&((l==='p'&&chorusShaker)||(l==='d'&&S.vibe==='groovy'))?'.':str[s]; /* the chorus layer replaces the pattern's own shaker or ride */
+  }else for(const[l,str]of Object.entries(lanes)){const c=lift&&((l==='p'&&chorusShaker)||(l==='d'&&S.vibe==='groovy'))?'.':str[s]; /* the chorus layer replaces the pattern's own shaker or ride */
     if(c&&c!=='.')drum(l,t,(c==='x'?.9:c==='o'?.6:.25)*human()*level)}
   /* big chorus layer: shaker eighths (chill, dreamy), cymbal eighths (groovy), crash sixteenths (energetic) */
   if(lift){
@@ -1389,7 +1403,7 @@ function collect(){
   }finally{rec=null;({pos,nextTime,countLeft,queue}=keep);S.solo=keep.solo;S.loop=keep.loop}
 }
 const GM={upright:32,finger:33,grand:0,epiano:4,synth:90};
-const GMDRUM={u:38,k:36,s:38,r:37,h:42,o:46,d:51,x:49,w:49,c:39,p:70,b:56};
+const GMDRUM={u:38,k:36,s:38,r:37,h:42,o:46,d:51,x:49,w:49,c:39,p:70,b:56,n:39}; /* MIDI has no snap, so it exports as a hand clap */
 function buildMidi(){
   const{notes,marks,end}=collect(),TPQ=480,tick=t=>Math.max(0,Math.round(t*S.tempo/60*TPQ));
   const vlq=n=>{const b=[n&127];while(n>>=7)b.unshift(n&127|128);return b};
@@ -1517,5 +1531,42 @@ function start(data){
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
+<style>
+/* sliders: small ribbed cap with a colour stripe, in a dark slot filled with solid colour up to the level */
+body input[type=range]:not(#_):not(#__){--sc:var(--c,var(--accent));--p:0;-webkit-appearance:none;appearance:none;width:100%;height:28px;min-height:0;margin:0;padding:0;border:0;box-shadow:none;cursor:pointer;
+ background:
+  /* recess: shadow cast under the top lip and the two ends, a dark top edge and a lit bottom edge */
+  linear-gradient(rgba(0,0,0,.85),rgba(0,0,0,.3) 45%,transparent 75%) center/100% 10.5px no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.7),transparent 3px,transparent calc(100% - 3px),rgba(0,0,0,.7)) center/100% 10.5px no-repeat,
+  linear-gradient(#000,#000) left calc(50% - 5.5px)/100% 1px no-repeat,
+  linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) left calc(50% + 6px)/100% 1px no-repeat,
+  linear-gradient(color-mix(in srgb,var(--fill,var(--sc)) 58%,#1a1b1f),color-mix(in srgb,var(--fill,var(--sc)) 58%,#1a1b1f)) left center/calc(var(--p)*(100% - 20px) + 10px) 10.5px no-repeat,
+  linear-gradient(#000,#030304 45%) center/100% 10.5px no-repeat}
+/* effect amounts share one neutral fill */
+body .strip input[type=range][id$=Amt]{--fill:#c3c6cd;--sc:#c3c6cd!important}
+/* nothing to set without an effect; the space is kept so rows don't shift */
+body .strip input[type=range][id$=Amt]:disabled{visibility:hidden}
+body input[type=range]:not(#_):not(#__)::-webkit-slider-runnable-track{height:18px;background:none;border:0;box-shadow:none}
+body input[type=range]:not(#_):not(#__)::-moz-range-track{height:18px;background:none;border:0}
+body input[type=range]:not(#_):not(#__)::-moz-range-progress{background:none}
+body input[type=range]:not(#_):not(#__)::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:18px;margin:0;border:0;border-radius:2px;
+ background:linear-gradient(90deg,transparent 42%,var(--sc) 42% 58%,transparent 58%),repeating-linear-gradient(90deg,#64676e 0 1.5px,#484b52 1.5px 4px) left/28% 100% no-repeat,repeating-linear-gradient(90deg,#64676e 0 1.5px,#484b52 1.5px 4px) right/28% 100% no-repeat,linear-gradient(#54575e,#34363b);
+ box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+body input[type=range]:not(#_):not(#__)::-moz-range-thumb{width:20px;height:18px;margin:0;border:0;border-radius:2px;
+ background:linear-gradient(90deg,transparent 42%,var(--sc) 42% 58%,transparent 58%),repeating-linear-gradient(90deg,#64676e 0 1.5px,#484b52 1.5px 4px) left/28% 100% no-repeat,repeating-linear-gradient(90deg,#64676e 0 1.5px,#484b52 1.5px 4px) right/28% 100% no-repeat,linear-gradient(#54575e,#34363b);
+ box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+</style>
+<script>
+/* keeps --p (0 to 1) in step with each slider, however its value was set */
+(()=>{const proto=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),done=new WeakSet();
+const paint=el=>{const lo=+(el.min||0),hi=+(el.max||100);el.style.setProperty('--p',(proto.get.call(el)-lo)/(hi-lo||1))};
+const scan=()=>document.querySelectorAll('input[type=range]').forEach(el=>{
+  if(!done.has(el)){done.add(el);Object.defineProperty(el,'value',{configurable:true,get(){return proto.get.call(this)},set(v){proto.set.call(this,v);paint(this)}})}
+  paint(el)});
+document.addEventListener('input',e=>{if(e.target.type==='range')paint(e.target)});
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+addEventListener('load',scan);scan()})();
+</script>
+
 </body>
 </html>

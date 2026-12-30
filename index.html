@@ -218,13 +218,13 @@ h1{font:700 26px/1 var(--sans);margin:0;margin-right:auto}
       <div class="seg"><label><input type="radio" name="engine" id="engSample" value="recorded"><span>Sample</span></label><label><input type="radio" name="engine" id="engRetro" value="synth"><span>Retro</span></label></div></div>
     <span class="wide" id="qualityMsg" role="status"></span>
   <div class="opts wide">
-    <label><input type="checkbox" id="countIn"> Count-in</label>
-    <label><input type="checkbox" id="loop"> Loop song</label>
-    <label><input type="checkbox" id="fills"> Drum fills</label>
-    <label><input type="checkbox" id="swing"> Swing</label>
-    <label title="Chorus sections play a little harder and brighter"><input type="checkbox" id="bigChorus"> Big chorus</label>
-    <label><input type="checkbox" id="click"> Metronome click</label>
-    <label><input type="checkbox" id="rvOn" aria-controls="rvBox"> Reverb</label>
+    <label class="solo"><input type="checkbox" id="countIn"><span>Count-in</span></label>
+    <label class="solo"><input type="checkbox" id="loop"><span>Loop song</span></label>
+    <label class="solo"><input type="checkbox" id="fills"><span>Drum fills</span></label>
+    <label class="solo"><input type="checkbox" id="swing"><span>Swing</span></label>
+    <label class="solo" title="Chorus sections play a little harder and brighter"><input type="checkbox" id="bigChorus"><span>Big chorus</span></label>
+    <label class="solo"><input type="checkbox" id="click"><span>Metronome click</span></label>
+    <label class="solo"><input type="checkbox" id="rvOn" aria-controls="rvBox"><span>Reverb</span></label>
   </div>
   <div class="reverb wide" id="rvBox" hidden>
     <div><span><label for="rvAmt">Amount</label> <output id="rvAmtOut" for="rvAmt"></output></span><input id="rvAmt" type="range" min="0" max="100"></div>
@@ -321,6 +321,10 @@ body .solo:hover span:not(#_):not(#_){color:var(--ink)}
 body .solo input:checked+span:not(#_):not(#_){background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,0) 50%,rgba(0,0,0,.1)),var(--accent);color:var(--on);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.45)}
 body .kebab>button:not(#_):not(#_){min-width:32px;padding:0;color:var(--dim);transform:none}
 body .kebab>button:hover:not(#_):not(#_){color:var(--ink)}
+/* the section menu is a yellow key cap like Tap, at the height of Loop beside it */
+body .kebab>button:not(#_):not(#_):not(#_){color:#2a2305;border:1px solid rgba(0,0,0,.45);border-radius:4px;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 45%,rgba(0,0,0,.02) 55%,rgba(0,0,0,.12)),#ecd683;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.2),0 2px 0 #121316,0 3px 4px rgba(0,0,0,.25)}
+body .kebab>button:hover:not(#_):not(#_):not(#_){color:#2a2305;filter:brightness(1.1)}
+body .kebab>button:active:not(#_):not(#_):not(#_){transform:translateY(2px);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
 body .sec.next{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple),0 0 12px rgba(165,140,240,.5);animation:cue var(--beat,.6s) ease-out infinite}
 @keyframes cue{from{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple),0 0 16px rgba(165,140,240,.65)}to{border-color:var(--line);box-shadow:0 0 0 0 transparent,0 0 0 transparent}}
 </style>
@@ -336,6 +340,39 @@ body .chord select{appearance:none;-webkit-appearance:none;padding:2px 9px;font-
   body .chord select{background-image:none;padding-inline:0}
   body .chord input{font-size:19px;padding-inline:2px}
 }
+/* instrument and chord menus share one fixed height; appearance:none so every browser honours it */
+body .strip select,body .chord select{box-sizing:border-box;height:28px;min-height:28px;padding-block:0}
+
+body .strip select{appearance:none;-webkit-appearance:none;padding-left:8px;padding-right:18px;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='5'%3E%3Cpath d='M.5.8l3 3 3-3' fill='none' stroke='%23a2a7b1' stroke-width='1.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+</style>
+<style>
+/* badge in its own column down both rows of a strip */
+body .strip{border-left:0;position:relative;padding-left:62px;grid-template-columns:minmax(0,1fr) 112px 60px}
+body .strip .ico{position:absolute;left:8px;top:50%;width:48px;height:45px;transform:translateY(-50%);cursor:pointer}
+body .strip input[type=checkbox]:not(:checked)~.ico{opacity:.35}
+/* each badge sits a little askew, no two alike */
+body #drumsOn~.ico{rotate:-7deg}
+body #bassOn~.ico{rotate:5deg}
+body #keysOn~.ico{rotate:-4deg}
+body #extraOn~.ico{rotate:8deg}
+/* no room for a column: the badge sits beside the name instead */
+@container (max-width:400px){
+  body .strip{padding-left:8px}
+  body .strip .ico{position:static;flex:none;width:31px;height:29px;transform:none}
+}
+@container (max-width:340px){
+  body .strip .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+</style>
+<style>
+/* setup options look like the section Loop toggle; the real checkbox covers the whole button, unseen */
+body .opts{gap:8px}
+/* one solid button each: off is the Loop toggle's dark well, on fills it with teal; same 28px height and corners */
+body :is(.opts,.tools) .solo:not(#_):not(#__){height:22px;min-height:0;border-radius:3px;padding:0;border:0;background:none;box-shadow:none;align-items:stretch}
+body :is(.opts,.tools) .solo span:not(#_):not(#__):not(#___){box-sizing:border-box;height:22px;min-height:0;font-size:13px;border:1px solid #0a0b0c;border-radius:3px;background:linear-gradient(#0d0e10,#1c1e22);box-shadow:inset 0 1px 3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.06)}
+body :is(.opts,.tools) .solo input:checked+span:not(#_):not(#__):not(#___){background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,0) 50%,rgba(0,0,0,.1)),var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.45)}
+body :is(.opts,.tools) .solo input[type=checkbox]:not(#_){appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:0;cursor:pointer}
 </style>
 <div id="toast" role="status"></div>
 <div id="undo" hidden><span id="undoText"></span><button id="undoBtn">Undo</button></div>
@@ -1070,9 +1107,23 @@ function draw(){
 const $=id=>document.getElementById(id);
 const opt=(v,l,sel)=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${l}</option>`;
 let picked=null; /* the chord block the palette fills */
+/* instrument badges, after an 80s store flyer: a flat colour shape with a hard grey shadow and line art on top.
+   Each shape is cut a little differently */
+const BADGES={
+  drums:['12,5 51,3 43,47 3,45',
+    '<ellipse cx="27" cy="23" rx="13" ry="4.5"/><path d="M14 23v11c0 6 26 6 26 0V23M20 27.5v11M34 27.5v11M13 9l13 13M41 9L28 22"/>'],
+  /* a precision-style bass: offset double cutaway and a split pickup, laid on the diagonal */
+  bass:['2,8 52,1 55,47 4,46',
+    '<g transform="translate(31 23.5) rotate(-43) scale(.84)" stroke-width="2.2"><path d="M-10-3C-8-6-5-9-1-10.5C-4-13-8-10-12-9C-15-8.5-16-12-20-12C-26-12-27-6-27 0C-27 8-25 13-19 13C-14 13-14 9-11 9C-9 9-7 11-4 10C-6 8-9 5-10 3Z"/><path d="M-10-2.3H16M-10 2.3H16M16-2.3L19-4C23-4.500 27-5 28-1.500C28.500 2 24 3.500 21 2.800L16 2.300M19.500-4V-6.500M23-4.500V-7M-17-4.500v4M-14-.500v4M-22.500-3.500v7"/></g>'],
+  keys:['2,13 52,7 46,43 8,47',
+    '<path d="M11 17h33v20H11zM19.2 17v20M27.5 17v20M35.8 17v20"/><path fill="var(--panel)" d="M17 17h4.5v11H17zM25.3 17h4.5v11h-4.5zM33.6 17h4.5v11h-4.5z"/>'],
+  extra:['18,3 54,10 40,50 3,38',
+    '<path d="M22 35V15l18-4v19M22 21l18-4"/><ellipse cx="18" cy="35" rx="4.5" ry="3.5"/><ellipse cx="36" cy="30" rx="4.5" ry="3.5"/>']
+};
+const badge=k=>`<svg class="ico" viewBox="0 0 60 56" aria-hidden="true"><polygon points="${BADGES[k][0]}" transform="translate(5 5)" fill="#737985"/><polygon points="${BADGES[k][0]}" fill="var(--c)"/><g fill="none" stroke="var(--panel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${BADGES[k][1]}</g></svg>`;
 function renderBand(){
   const pr={...presets(S.genre,S.vibe),extra:addPatterns()};
-  $('band').innerHTML=INST.map(([k,n])=>{const i=S.inst[k];const sounds=k==='extra'?GENRE_ADDS[S.genre].map(v=>opt(v,ADDS[v].n,addId())):Object.entries(SOUNDS[k]).filter(([v])=>v!=='label').map(([v,l])=>opt(v,v==='electric'&&retro()?'Casio':l,S.sound[k]));i.p%=pr[k].length;const fx=fxType(k);return `<div class="strip" style="--c:var(--${k})"><label><input type="checkbox" id="${k}On" data-i="${k}" ${i.on?'checked':''}>${n}</label><select id="${k}Sound" data-i="${k}" data-f="sound" aria-label="${n} instrument">${sounds.join('')}</select><input class="vol" type="range" id="${k}Vol" data-i="${k}" data-f="vol" min="0" max="100" value="${i.vol}" aria-label="${n} volume" title="Volume"><select id="${k}Pre" data-i="${k}" data-f="p" aria-label="${n} pattern">${pr[k].map((p,j)=>opt(j,`${j+1}. ${p.n}`,i.p)).join('')}</select><select id="${k}Fx" data-i="${k}" data-f="fx" aria-label="${n} effect">${Object.entries(FX).map(([v,l])=>opt(v,l,fx)).join('')}</select><input type="range" id="${k}Amt" data-i="${k}" data-f="amt" min="0" max="100" value="${fxAmt(k)}" aria-label="${n} effect amount" title="Effect amount" ${fx==='none'?'disabled':''}></div>`}).join('');
+  $('band').innerHTML=INST.map(([k,n])=>{const i=S.inst[k];const sounds=k==='extra'?GENRE_ADDS[S.genre].map(v=>opt(v,ADDS[v].n,addId())):Object.entries(SOUNDS[k]).filter(([v])=>v!=='label').map(([v,l])=>opt(v,v==='electric'&&retro()?'Casio':l,S.sound[k]));i.p%=pr[k].length;const fx=fxType(k);return `<div class="strip" style="--c:var(--${k})"><label><input type="checkbox" id="${k}On" data-i="${k}" ${i.on?'checked':''}>${badge(k)}<span class="nm">${n}</span></label><select id="${k}Sound" data-i="${k}" data-f="sound" aria-label="${n} instrument">${sounds.join('')}</select><input class="vol" type="range" id="${k}Vol" data-i="${k}" data-f="vol" min="0" max="100" value="${i.vol}" aria-label="${n} volume" title="Volume"><select id="${k}Pre" data-i="${k}" data-f="p" aria-label="${n} pattern">${pr[k].map((p,j)=>opt(j,`${j+1}. ${p.n}`,i.p)).join('')}</select><select id="${k}Fx" data-i="${k}" data-f="fx" aria-label="${n} effect">${Object.entries(FX).map(([v,l])=>opt(v,l,fx)).join('')}</select><input type="range" id="${k}Amt" data-i="${k}" data-f="amt" min="0" max="100" value="${fxAmt(k)}" aria-label="${n} effect amount" title="Effect amount" ${fx==='none'?'disabled':''}></div>`}).join('');
 }
 function renderReverb(){
   $('rvOn').checked=S.reverb.on;$('rvBox').hidden=!S.reverb.on;$('rvAmt').value=$('rvAmtOut').value=S.reverb.amt;$('rvTone').value=$('rvToneOut').value=S.reverb.tone;$('rvSize').value=S.reverb.size;
@@ -1095,7 +1146,7 @@ function renderSections(){
   <label class="f">Each lasts<select id="${s.id}b" data-s="beats">${[[1,'1 beat'],[2,'2 beats'],[4,'1 bar'],[8,'2 bars']].map(([v,l])=>opt(v,l,s.beats)).join('')}</select></label>
   <label class="f">Repeat<select id="${s.id}x" data-s="repeat">${[1,2,3,4,5,6,8,12,16].map(n=>opt(n,n+'×',s.repeat)).join('')}</select></label>
   <div class="tools"><label class="solo"><input type="checkbox" data-a="solo" ${S.solo===s.id?'checked':''}><span>Loop</span></label>
-  <div class="kebab"><button data-a="menu" aria-haspopup="true" aria-expanded="false" aria-label="Section options">⋮</button><div class="menu" hidden><button data-a="copy">Copy</button><button data-a="del">Delete</button></div></div></div></div>
+  <div class="kebab"><button data-a="menu" aria-haspopup="true" aria-expanded="false" aria-label="Section options">⋮</button><div class="menu" hidden><button data-a="copy">Copy</button><button data-a="clear">Clear</button><button data-a="del">Delete</button></div></div></div></div>
   <div class="chords">${Array.from({length:s.count},(_,i)=>chordBlock(s,i)).join('')}</div></section>`).join('');
 }
 function syncControls(){
@@ -1187,6 +1238,7 @@ secs.addEventListener('click',e=>{
   if(a==='menu'){const open=btn.getAttribute('aria-expanded')!=='true';closeMenus();btn.setAttribute('aria-expanded',open);btn.nextElementSibling.hidden=!open;return}
   if(a==='solo'){S.solo=btn.checked?id:null}
   if(a==='copy'){const c=JSON.parse(JSON.stringify(L[i]));c.id=newSection('Verse').id;L.splice(i+1,0,c)}
+  if(a==='clear'){const old=L[i].chords;L[i].chords=blank(16);offerUndo('Chords cleared',()=>{const s=S.sections.find(x=>x.id===id);if(!s)return;s.chords=old;renderSections();save()})}
   if(a==='del'){const s=L.splice(i,1)[0];if(S.solo===id)S.solo=null;offerUndo('Section removed',()=>{S.sections.splice(i,0,s);renderSections();save()});if(!L.length&&playing)stop()}
   renderSections();save();
 });
@@ -1439,8 +1491,9 @@ const TIPS={
   '[data-s=repeat]':'How many times this section plays before the song moves on.',
   '[data-a=solo]':'Plays only this section, over and over. Click again to play the whole song.',
   '[data-a=drag]':'Drag to move this section earlier or later in the song. The up and down arrow keys also work.',
-  '[data-a=menu]':'More options: copy or delete this section.',
+  '[data-a=menu]':'More options: copy, clear or delete this section.',
   '[data-a=copy]':'Makes a duplicate of this section.',
+  '[data-a=clear]':'Empties the chords in this section. You can undo it right afterwards.',
   '[data-a=del]':'Removes this section. You can undo it right afterwards.',
   '.chord [data-f=text]':'Type a chord such as G, Am or D/F#. Leave it blank to rest the other instruments while the drums play.',
   '.chord [data-f=root]':'Chooses the root note of this chord.',

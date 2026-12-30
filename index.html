@@ -91,10 +91,9 @@ h1{font:400 clamp(19px,4.6vw,24px)/1.2 var(--brand);font-style:normal;transform:
 .globals .reverb{margin:0;padding:10px 0 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
 .globals .reverb[hidden]{display:none}
 .globals .reverb select{font-size:13px}
-body h1,body .strip label,body .sechead .name,body #play,body #palette>span{font-family:var(--brand);font-weight:400;text-transform:uppercase}
+body h1,body .strip label,body #play,body #palette>span{font-family:var(--brand);font-weight:400;text-transform:uppercase}
 body h1{font-size:clamp(18px,4.6vw,24px);line-height:1.2;transform:none;font-style:normal}
 body .strip label{font-size:13px}
-body .sechead .name{font-size:14px}
 body #play{font-size:14px}
 /* solid keys: yellow for tap, purple for transpose */
 body #tap{background:#ecd683;border-color:#ecd683;color:#2a2305}
@@ -180,7 +179,7 @@ h1{font:700 26px/1 var(--sans);margin:0;margin-right:auto}
   <div class="saves">
     <div><input id="songName" maxlength="60" placeholder="Song name" aria-label="Song name" autocomplete="off"><button id="saveBtn" disabled>Save</button></div>
     <div><select id="songList" aria-label="Saved songs"></select><button id="loadBtn" disabled>Load</button><button id="delBtn" disabled>Delete</button></div>
-    <div><button id="midiBtn">Export MIDI</button></div>
+    <div><button id="histBtn" disabled>Undo</button><button id="newBtn">New song</button><button id="midiBtn">Export MIDI</button></div>
     <span id="midiMsg" role="status"></span>
     <span id="saveMsg" role="status">Loading your saved songs…</span>
   </div>
@@ -251,7 +250,6 @@ h1{font:700 26px/1 var(--sans);margin:0;margin-right:auto}
 .sec{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 .sec.playing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .sechead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
-.sechead .name{font:700 20px var(--sans)}
 .tools{display:flex;gap:5px;margin-left:auto}
 .tools button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .chords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -273,7 +271,7 @@ h1{font:700 26px/1 var(--sans);margin:0;margin-right:auto}
   <div class="keyrow"><div class="keypick"><label class="flabel" for="key">Key</label><select id="key"></select></div><div id="palette"></div></div>
   <div id="sections"></div>
   <button class="add" id="add">+ Add song section</button>
-  <p class="hint">Type a chord (G, Am, F#m7, Bbmaj7, D/F#) or use the two menus. A blank block rests the bass and keys while the drums keep time. The song you are working on is kept in this browser; press Save to store it by name. No sound on an iPhone? Turn off silent mode.</p>
+  <p class="hint">Type a chord (G, Am, F#m7, Bbmaj7, D/F#) or use the menus. A blank block rests the bass and keys while the drums keep time. The song you are working on is kept in this browser; press Save to store it by name. No sound on an iPhone? Turn off silent mode.</p>
   </div>
 </main>
 <style>
@@ -313,8 +311,31 @@ body input[type=checkbox]:not([data-a=solo]):checked::after{
 </style>
 <style>
 body .sec{scroll-margin:calc(var(--head,96px) + 12px) 0 14px}
+/* Loop and the menu beside it share the sound engine toggle's sunken slot and height */
+body .tools{margin-bottom:4px}
+body .solo:focus-within{border-color:var(--accent)}
+body .solo:not(#_),body .kebab>button:not(#_):not(#_){box-sizing:border-box;height:28px;min-height:28px;border:1px solid #0a0b0c;border-radius:6px;background:linear-gradient(#0d0e10,#1c1e22);box-shadow:inset 0 1px 3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.06)}
+body .solo:not(#_){padding:2px}
+body .solo span:not(#_):not(#_){flex:1;min-height:0;padding:0 12px;border:0;border-radius:3px;background:none;box-shadow:none;transform:none;filter:none;font-size:13px;color:var(--dim)}
+body .solo:hover span:not(#_):not(#_){color:var(--ink)}
+body .solo input:checked+span:not(#_):not(#_){background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,0) 50%,rgba(0,0,0,.1)),var(--accent);color:var(--on);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.45)}
+body .kebab>button:not(#_):not(#_){min-width:32px;padding:0;color:var(--dim);transform:none}
+body .kebab>button:hover:not(#_):not(#_){color:var(--ink)}
 body .sec.next{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple),0 0 12px rgba(165,140,240,.5);animation:cue var(--beat,.6s) ease-out infinite}
 @keyframes cue{from{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple),0 0 16px rgba(165,140,240,.65)}to{border-color:var(--line);box-shadow:0 0 0 0 transparent,0 0 0 transparent}}
+</style>
+<style>
+/* root, type and extension share one line, so blocks go two across before the menus get cramped */
+body .chord{grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.1fr);gap:5px 3px}
+body .chord input{grid-column:1/-1}
+body .chord select{appearance:none;-webkit-appearance:none;padding:2px 9px;font-size:12px;text-align:center;text-align-last:center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='5'%3E%3Cpath d='M.5.8l3 3 3-3' fill='none' stroke='%23a2a7b1' stroke-width='1.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 3px center}
+@container (max-width:680px){body .chords{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* on a phone the drop-down arrows give up their room to the text, and long chord names shrink */
+@container (max-width:420px){
+  body .chord select{background-image:none;padding-inline:0}
+  body .chord input{font-size:19px;padding-inline:2px}
+}
 </style>
 <div id="toast" role="status"></div>
 <div id="undo" hidden><span id="undoText"></span><button id="undoBtn">Undo</button></div>
@@ -322,20 +343,31 @@ body .sec.next{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple),0 0
 <script>
 /* ---------- music theory ---------- */
 const NOTES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const TYPES=[['','maj',[0,4,7]],['m','min',[0,3,7]],['7','7',[0,4,7,10]],['maj7','maj7',[0,4,7,11]],['m7','m7',[0,3,7,10]],['sus2','sus2',[0,2,7]],['sus4','sus4',[0,5,7]],['6','6',[0,4,7,9]],['m6','m6',[0,3,7,9]],['9','9',[0,4,7,10,14]],['maj9','maj9',[0,4,7,11,14]],['m9','m9',[0,3,7,10,14]],['add9','add9',[0,4,7,14]],['7sus4','7sus4',[0,5,7,10]],['dim','dim',[0,3,6]],['dim7','dim7',[0,3,6,9]],['m7b5','m7♭5',[0,3,6,10]],['aug','aug',[0,4,8]],['5','5 (power)',[0,7,12]]];
-const ALIAS={maj:'',M:'',min:'m','-':'m',M7:'maj7',ma7:'maj7',min7:'m7','-7':'m7','+':'aug','°':'dim','o':'dim','ø':'m7b5',sus:'sus4',min6:'m6',min9:'m9',M9:'maj9',dom7:'7'};
+const TYPES=[['','maj',[0,4,7]],['m','min',[0,3,7]],['7','7',[0,4,7,10]],['maj7','maj7',[0,4,7,11]],['m7','m7',[0,3,7,10]],['sus2','sus2',[0,2,7]],['sus4','sus4',[0,5,7]],['6','6',[0,4,7,9]],['m6','m6',[0,3,7,9]],['9','9',[0,4,7,10,14]],['maj9','maj9',[0,4,7,11,14]],['m9','m9',[0,3,7,10,14]],['add9','add9',[0,4,7,14]],['7sus4','7sus4',[0,5,7,10]],['dim','dim',[0,3,6]],['dim7','dim7',[0,3,6,9]],['m7b5','m7♭5',[0,3,6,10]],['aug','aug',[0,4,8]],['5','5 (power)',[0,7,12]],['add11','add11',[0,4,7,17]],['11','11',[0,4,7,10,17]],['13','13',[0,4,7,10,14,21]],['maj13','maj13',[0,4,7,11,14,21]],['69','6/9',[0,4,7,9,14]],['mmaj7','m(maj7)',[0,3,7,11]],['m11','m11',[0,3,7,10,14,17]],['m13','m13',[0,3,7,10,14,21]],['madd9','madd9',[0,3,7,14]],['madd11','madd11',[0,3,7,17]],['m69','m6/9',[0,3,7,9,14]],['7sus2','7sus2',[0,2,7,10]],['9sus4','9sus4',[0,5,7,10,14]],['7#5','7♯5',[0,4,8,10]],['maj7#5','maj7♯5',[0,4,8,11]]];
+/* the chord menus: a type, then the extras that type can take, each pair naming one chord above */
+const FAMILIES=[
+  ['maj','maj',[['','–'],['6','6'],['7','7'],['maj7','maj7'],['9','9'],['maj9','maj9'],['11','11'],['13','13'],['maj13','maj13'],['add9','add9'],['add11','add11'],['69','6/9']]],
+  ['min','min',[['m','–'],['m6','6'],['m7','7'],['mmaj7','maj7'],['m9','9'],['m11','11'],['m13','13'],['madd9','add9'],['madd11','add11'],['m69','6/9'],['m7b5','7♭5']]],
+  ['sus2','sus2',[['sus2','–'],['7sus2','7']]],
+  ['sus4','sus4',[['sus4','–'],['7sus4','7'],['9sus4','9']]],
+  ['dim','dim',[['dim','–'],['dim7','7']]],
+  ['aug','aug',[['aug','–'],['7#5','7'],['maj7#5','maj7']]],
+  ['5','5',[['5','–']]]];
+const familyOf=q=>FAMILIES.find(f=>f[2].some(x=>x[0]===q))||FAMILIES[0];
+const ALIAS={maj:'',M:'',min:'m','-':'m',M7:'maj7',ma7:'maj7',min7:'m7','-7':'m7','+':'aug','°':'dim','o':'dim','ø':'m7b5',sus:'sus4',min6:'m6',min9:'m9',M9:'maj9',dom7:'7',M13:'maj13',mM7:'mmaj7','m(maj7)':'mmaj7',add2:'add9',add4:'add11',madd2:'madd9','6add9':'69',aug7:'7#5','+7':'7#5'};
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const mod=n=>((n%12)+12)%12;
 function notePc(s){const m=/^([A-Ga-g])([#♯b♭]?)$/.exec(s);return m?mod(PC[m[1].toUpperCase()]+(/[#♯]/.test(m[2])?1:m[2]?-1:0)):null}
 function parseChord(text){
-  const s=text.trim(); if(!s||s==='-')return null;
+  const s=text.trim().replace('6/9','69'); if(!s||s==='-')return null; /* 6/9 is a chord, not a bass note */
   const m=/^([A-Ga-g][#♯b♭]?)([^/]*)(?:\/([A-Ga-g][#♯b♭]?))?$/.exec(s); if(!m)return false;
   let q=m[2].trim().replace('♭','b'); if(q in ALIAS)q=ALIAS[q];
   if(!TYPES.some(t=>t[0]===q)){const l=q.toLowerCase(); q=l in ALIAS?ALIAS[l]:l}
   if(!TYPES.some(t=>t[0]===q))return false;
   return {r:notePc(m[1]),q,b:m[3]?notePc(m[3]):null};
 }
-const chordName=c=>c?NOTES[c.r]+c.q+(c.b!=null?'/'+NOTES[c.b]:''):'';
+const SPELL={69:'6/9',m69:'m6/9',mmaj7:'m(maj7)'};
+const chordName=c=>c?NOTES[c.r]+(SPELL[c.q]||c.q)+(c.b!=null?'/'+NOTES[c.b]:''):'';
 
 /* ---------- styles and presets ---------- */
 const VIBES={chill:{name:'Chill',tier:1,level:.85,bright:.75,verb:.22},groovy:{name:'Groovy',tier:2,level:.95,bright:1,verb:.14},energetic:{name:'Energetic',tier:3,level:1.1,bright:1.3,verb:.1},dreamy:{name:'Dreamy',tier:1,level:.7,bright:.65,verb:.55}};
@@ -491,7 +523,26 @@ let S={sound:soundDefaults(),reverb:reverbDefaults(),name:'',genre:'country',vib
   inst:{drums:{on:true,vol:80,p:0},bass:{on:true,vol:80,p:0},keys:{on:true,vol:70,p:0},extra:{on:true,vol:55,p:0}},
   sections:[newSection('Verse',['G','Em','C','D']),newSection('Chorus',['C','G','D','G'])]};
 function load(d){if(d)d.vibe={moody:'chill',haunting:'dreamy'}[d.vibe]||d.vibe;if(d&&Array.isArray(d.sections)&&G[d.genre]&&VIBES[d.vibe]){const inst=S.inst;S=Object.assign(S,{sound:soundDefaults(),reverb:reverbDefaults(),bigChorus:false,swing:false},d);S.inst={...inst,extra:{on:true,vol:55,p:0},...d.inst};S.reverb=fixReverb(d.reverb||{},S.vibe)}}
-function save(){try{localStorage.setItem('backingband',JSON.stringify(S))}catch(e){}}
+/* undo history: the last 20 edits to the song, for this visit. Quick runs on one typed box, slider or Tap count as one */
+let past=[],last=null,src='',lastSrc='',lastAt=0;
+const snap=()=>JSON.stringify(Object.fromEntries(SONG_KEYS.map(k=>[k,S[k]??false])));
+for(const type of['input','change','click'])document.addEventListener(type,e=>{const t=e.target;src=t.matches?.('input:not([type=checkbox]):not([type=radio]),#tap')?t.id:''},true);
+function record(){
+  if(last===null)return;
+  const now=snap(),t=Date.now();if(now===last)return;
+  if(!(src&&src===lastSrc&&t-lastAt<1500)){past.push(last);if(past.length>20)past.shift()}
+  last=now;lastSrc=src;lastAt=t;$('histBtn').disabled=!past.length;
+}
+function undoEdit(){
+  const prev=past.pop();if(!prev)return;
+  Object.assign(S,JSON.parse(prev));
+  if(!S.sections.some(s=>s.id===S.solo))S.solo=null;
+  if(!S.sections.length&&playing)stop();
+  picked=null;$('undo').hidden=true;renderAll();
+  last=snap();lastSrc='';$('histBtn').disabled=!past.length;
+  mix();save();loadSounds();
+}
+function save(){record();try{localStorage.setItem('backingband',JSON.stringify(S))}catch(e){}}
 
 /* ---------- audio ---------- */
 let rec=null,ac,master,verbSend,verbGain,verbTone,conv,buses={},outs={},fxNow={},fxVerb,noise;
@@ -856,7 +907,9 @@ function bassMidi(ch,deg,next){
 function voicing(ch){
   const iv=TYPES.find(t=>t[0]===ch.q)[2];
   let pcs=[...new Set(iv.map(i=>mod(ch.r+i)))];
+  if(iv.includes(17)&&iv.includes(4))pcs=pcs.filter(p=>p!==mod(ch.r+4)); /* an 11th clashes with a major 3rd */
   if(pcs.length>4)pcs=pcs.filter(p=>p!==ch.r);
+  if(pcs.length>4)pcs=pcs.filter(p=>p!==mod(ch.r+7));
   const v=pcs.map(p=>55+mod(p-7)).sort((a,b)=>a-b);
   if(v.length<3)v.push(v[0]+12);
   return v;
@@ -1016,7 +1069,7 @@ function draw(){
 /* ---------- interface ---------- */
 const $=id=>document.getElementById(id);
 const opt=(v,l,sel)=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${l}</option>`;
-let focus=null;
+let picked=null; /* the chord block the palette fills */
 function renderBand(){
   const pr={...presets(S.genre,S.vibe),extra:addPatterns()};
   $('band').innerHTML=INST.map(([k,n])=>{const i=S.inst[k];const sounds=k==='extra'?GENRE_ADDS[S.genre].map(v=>opt(v,ADDS[v].n,addId())):Object.entries(SOUNDS[k]).filter(([v])=>v!=='label').map(([v,l])=>opt(v,v==='electric'&&retro()?'Casio':l,S.sound[k]));i.p%=pr[k].length;const fx=fxType(k);return `<div class="strip" style="--c:var(--${k})"><label><input type="checkbox" id="${k}On" data-i="${k}" ${i.on?'checked':''}>${n}</label><select id="${k}Sound" data-i="${k}" data-f="sound" aria-label="${n} instrument">${sounds.join('')}</select><input class="vol" type="range" id="${k}Vol" data-i="${k}" data-f="vol" min="0" max="100" value="${i.vol}" aria-label="${n} volume" title="Volume"><select id="${k}Pre" data-i="${k}" data-f="p" aria-label="${n} pattern">${pr[k].map((p,j)=>opt(j,`${j+1}. ${p.n}`,i.p)).join('')}</select><select id="${k}Fx" data-i="${k}" data-f="fx" aria-label="${n} effect">${Object.entries(FX).map(([v,l])=>opt(v,l,fx)).join('')}</select><input type="range" id="${k}Amt" data-i="${k}" data-f="amt" min="0" max="100" value="${fxAmt(k)}" aria-label="${n} effect amount" title="Effect amount" ${fx==='none'?'disabled':''}></div>`}).join('');
@@ -1032,7 +1085,7 @@ function renderPalette(){
 }
 function chordBlock(sec,i){
   const c=sec.chords[i],id=sec.id+'c'+i;
-  return `<div class="chord" data-slot="${i}"><input id="${id}" data-f="text" value="${chordName(c)}" placeholder="–" aria-label="Chord ${i+1}" autocomplete="off" spellcheck="false"><select id="${id}r" data-f="root" aria-label="Chord ${i+1} root">${opt('','–',c?'x':'')}${NOTES.map((n,p)=>opt(p,n,c?c.r:'x')).join('')}</select><select id="${id}q" data-f="type" aria-label="Chord ${i+1} type">${TYPES.map(t=>opt(t[0],t[1],c?c.q:'')).join('')}</select></div>`;
+  return `<div class="chord" data-slot="${i}"><input id="${id}" data-f="text" value="${chordName(c)}" placeholder="–" aria-label="Chord ${i+1}" autocomplete="off" spellcheck="false"><select id="${id}r" data-f="root" aria-label="Chord ${i+1} root">${opt('','–',c?'x':'')}${NOTES.map((n,p)=>opt(p,n,c?c.r:'x')).join('')}</select><select id="${id}q" data-f="type" aria-label="Chord ${i+1} type">${FAMILIES.map(f=>opt(f[0],f[1],familyOf(c?c.q:'')[0])).join('')}</select><select id="${id}x" data-f="ext" aria-label="Chord ${i+1} extension">${familyOf(c?c.q:'')[2].map(x=>opt(x[0],x[1],c?c.q:'')).join('')}</select></div>`;
 }
 function renderSections(){
   $('sections').innerHTML=S.sections.map(s=>`<section class="sec" id="${s.id}"><div class="sechead">
@@ -1062,12 +1115,14 @@ function transpose(d){
 function setChord(block,chord){
   const sec=S.sections.find(s=>s.id===block.closest('.sec').id),i=+block.dataset.slot;
   sec.chords[i]=chord;
-  const[t,r,q]=block.querySelectorAll('input,select');
-  t.classList.remove('bad');r.value=chord?chord.r:'';q.value=chord?chord.q:'';
+  const[t,r,q,x]=block.querySelectorAll('input,select'),f=familyOf(chord?chord.q:'');
+  t.classList.remove('bad');r.value=chord?chord.r:'';q.value=f[0];
+  x.innerHTML=f[2].map(o=>opt(o[0],o[1],chord?chord.q:'')).join('');
   save();return t;
 }
 
-$('genre').innerHTML=Object.entries(G).map(([k,g])=>opt(k,g.name)).join('');
+/* these three lead the list; the rest keep their order */
+$('genre').innerHTML=[...new Set(['lofi','dreampop','newwave',...Object.keys(G)])].map(k=>opt(k,G[k].name)).join('');
 $('vibe').innerHTML=Object.entries(VIBES).map(([k,v])=>opt(k,v.name)).join('');
 $('key').innerHTML=opt('','No key')+NOTES.map((n,p)=>opt(p,n+' major')).join('')+NOTES.map((n,p)=>opt(p+'m',n+' minor')).join('');
 for(const id of['genre','vibe'])$(id).onchange=e=>{S[id]=e.target.value;for(const[k]of INST)S.inst[k].p=0;renderBand();renderReverb();mix();save();loadSounds()};
@@ -1084,6 +1139,7 @@ $('tempo').onchange=e=>setTempo(e.target.value);
 
 let taps=[];
 $('tap').onclick=()=>{const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-5);if(taps.length>1)setTempo(60000*(taps.length-1)/(n-taps[0]))};
+$('histBtn').onclick=undoEdit;
 $('trUp').onclick=()=>transpose(1);$('trDown').onclick=()=>transpose(-1);
 $('play').onclick=()=>playing?stop():play();
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():play()}});
@@ -1101,7 +1157,7 @@ $('band').addEventListener('input',e=>{
   mix();save();
 });
 const secs=$('sections');
-secs.addEventListener('focusin',e=>{const b=e.target.closest('.chord');if(b)focus={id:b.closest('.sec').id,slot:+b.dataset.slot}});
+secs.addEventListener('focusin',e=>{const b=e.target.closest('.chord');if(b)picked={id:b.closest('.sec').id,slot:+b.dataset.slot}});
 secs.addEventListener('input',e=>{
   const el=e.target,b=el.closest('.chord');if(!b)return;
   if(el.dataset.f==='text'){
@@ -1114,9 +1170,14 @@ secs.addEventListener('change',e=>{
   if(el.dataset.s){sec[el.dataset.s]=el.dataset.s==='kind'?el.value:+el.value;if(el.dataset.s==='count'){renderSections();$(el.id).focus()}save();return}
   const old=sec.chords[+b.dataset.slot];
   if(el.dataset.f==='text'){if(parseChord(el.value)!==false)el.value=chordName(old);return}
-  const[t,r,q]=b.querySelectorAll('input,select');
-  if(el===q&&r.value==='')r.value=0;
-  const c=r.value===''?null:{r:+r.value,q:q.value,b:old?old.b:null};
+  const[t,r,q,x]=b.querySelectorAll('input,select');
+  if(el!==r&&r.value==='')r.value=0;
+  let suffix=x.value;
+  if(el===q){ /* keep the same extra under the new type when it exists there, else none */
+    const had=[...x.options].find(o=>o.value===x.value)?.text,list=FAMILIES.find(f=>f[0]===q.value)[2];
+    suffix=(list.find(o=>o[1]===had)||list[0])[0];
+  }
+  const c=r.value===''?null:{r:+r.value,q:suffix,b:old?old.b:null};
   setChord(b,c).value=chordName(c);
 });
 secs.addEventListener('click',e=>{
@@ -1171,14 +1232,14 @@ $('undoBtn').onclick=()=>{$('undo').hidden=true;undoFn()};
 $('add').onclick=()=>{
   const last=S.sections[S.sections.length-1];
   const s=newSection(last&&last.kind==='Verse'?'Chorus':'Verse');s.repeat=1;S.sections.push(s);renderSections();save();
-  focus={id:s.id,slot:0};$(s.id+'c0').focus();$(s.id).scrollIntoView({block:'nearest'});
+  picked={id:s.id,slot:0};$(s.id+'c0').focus();$(s.id).scrollIntoView({block:'nearest'});
 };
 $('palette').addEventListener('click',e=>{
   const n=e.target.dataset.ins;if(!n)return;
-  const sec=focus&&S.sections.find(s=>s.id===focus.id);
-  if(!sec||focus.slot>=sec.count){$('nowText').textContent='Tap a chord block first, then a chord button.';return}
-  setChord($(sec.id).querySelectorAll('.chord')[focus.slot],parseChord(n)).value=n;
-  focus.slot=(focus.slot+1)%sec.count;
+  const sec=picked&&S.sections.find(s=>s.id===picked.id);
+  if(!sec||picked.slot>=sec.count){$('nowText').textContent='Tap a chord block first, then a chord button.';return}
+  setChord($(sec.id).querySelectorAll('.chord')[picked.slot],parseChord(n)).value=n;
+  picked.slot=(picked.slot+1)%sec.count;
 });
 
 /* ---------- named saves ---------- */
@@ -1241,6 +1302,17 @@ $('loadBtn').onclick=()=>{
   try{apply(item.song)}catch(e){say('That saved song could not be opened.');return}
   S.name=item.name;$('songName').value=item.name;save();say(`Loaded “${item.name}”.`);
   offerUndo('Song loaded',()=>{apply(before);say('Went back to your previous song.')});
+};
+/* a clean slate: Pop, Groovy, one blank section and the starting settings. The Sound engine choice stays */
+$('newBtn').onclick=()=>{
+  disarm();
+  const before=JSON.stringify(S);
+  const apply=data=>{if(playing)stop();picked=null;S.solo=null;load(data);renderAll();save();loadSounds()};
+  const part=vol=>({on:true,vol,p:0});
+  apply({name:'',genre:'pop',vibe:'groovy',key:'7',tempo:92,countIn:true,loop:true,fills:true,swing:false,bigChorus:false,click:false,solo:null,
+    sound:soundDefaults(),reverb:reverbDefaults(),inst:{drums:part(80),bass:part(80),keys:part(70),extra:part(55)},sections:[newSection('Verse')]});
+  say('Started a new song.');
+  offerUndo('New song started',()=>{apply(JSON.parse(before));say('Went back to your previous song.')});
 };
 $('delBtn').onclick=async()=>{
   const item=songs.find(s=>s.id===$('songList').value);if(!item)return;
@@ -1330,6 +1402,8 @@ const TIPS={
   '#songList':'Your saved songs. Pick one, then press Load or Delete.',
   '#loadBtn':'Opens the selected song in place of the one on screen.',
   '#delBtn':'Removes the selected song from your saved songs.',
+  '#histBtn':'Takes back your last change to the song. Remembers up to 20 changes.',
+  '#newBtn':'Starts a blank Pop song with the default settings. Save your current song first if you want to keep it.',
   '#midiBtn':'Downloads the song as a MIDI file for use in recording or notation software.',
   '#play':'Starts or stops the band. The space bar does the same.',
   '#now':'Shows the beat, plus the current and next chord while the band plays.',
@@ -1370,7 +1444,8 @@ const TIPS={
   '[data-a=del]':'Removes this section. You can undo it right afterwards.',
   '.chord [data-f=text]':'Type a chord such as G, Am or D/F#. Leave it blank to rest the other instruments while the drums play.',
   '.chord [data-f=root]':'Chooses the root note of this chord.',
-  '.chord [data-f=type]':'Chooses the chord type, such as major, minor or 7th.',
+  '.chord [data-f=type]':'Chooses the chord type, such as major, minor or suspended.',
+  '.chord [data-f=ext]':'Adds to the chord, such as 7, 9 or add11. The list depends on the type.',
   '#add':'Adds a new section to the end of the song.',
   '#undoBtn':'Brings back what you just removed.'
 };
@@ -1384,7 +1459,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--head',docum
 
 function start(data){
   if(data&&data.sections)load(data);else{try{load(JSON.parse(localStorage.getItem('backingband')))}catch(e){}}
-  renderAll();initStore();loadSounds();
+  renderAll();last=snap();initStore();loadSounds();
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

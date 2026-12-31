@@ -496,6 +496,9 @@ G.newwave.xb=[P('One and two',1,'R-----R-----....')]}
 
 /* one acoustic and one electric sound per instrument, chosen for the whole app */
 const SOUNDS={drums:{label:'Drum kit',acoustic:'Acoustic',electric:'TR-808'},bass:{label:'Bass',upright:'Upright',finger:'Electric'},keys:{label:'Keys',grand:'Piano',epiano:'Electric',synth:'Synth'}};
+/* in these genres the upright's place is taken by a synth bass. The saved setting stays 'upright', so changing genre swaps it back */
+const SYNTH_BASS=['rock','pop','lofi','newwave','dreampop','funk','rnb'];
+const bassVoice=()=>S.sound.bass==='upright'&&SYNTH_BASS.includes(S.genre)?'synthbass':S.sound.bass;
 const soundDefaults=()=>({drums:'acoustic',bass:'upright',keys:'grand',extra:''});
 
 /* sixteenth-note arpeggios, listed after the 10 keys patterns in every genre and vibe */
@@ -523,16 +526,19 @@ const ADDS={steel:A('Pedal steel','swell',60,27),fiddle:A('Fiddle','lead',64,110
  horns:A('Horn section','stab',55,61,4),wah:A('Wah guitar','stab',55,28,6),melodica:A('Melodica','lead',60,22,2),skank:A('Skank guitar','stab',55,28,3),
  nylon:A('Nylon guitar','pick',52,24,2),trumpet:A('Trumpet','lead',60,56,4),musicbox:A('Music box','pick',72,10,4),softgtr:A('Soft guitar','pick',52,26,5)};
 ADDS.pads=A('Pads','pad',55,89);
+ADDS.xylophone=A('Xylophone','mallet',72,13);
 ADDS.dreamgtr=A('Dream guitar','pick',55,27,1);ADDS.chorusgtr=A('Chorus guitar','pick',55,27,5);ADDS.synthlead=A('Synth lead','lead',60,81,9);
-const GENRE_ADDS={dreampop:['dreamgtr','organ'],newwave:['synthlead','chorusgtr'],pop:['strings','bells'],rock:['eguitar','organ'],country:['steel','fiddle'],blues:['harmonica','lead'],jazz:['sax','vibes'],folk:['banjo','mandolin'],funk:['horns','wah'],rnb:['horns','strings'],reggae:['skank','melodica'],latin:['nylon','trumpet'],lofi:['softgtr','musicbox']};
+const GENRE_ADDS={dreampop:['dreamgtr','organ'],newwave:['synthlead','chorusgtr','xylophone'],pop:['strings','bells'],rock:['eguitar','organ'],country:['steel','fiddle'],blues:['harmonica','lead'],jazz:['sax','vibes'],folk:['banjo','mandolin'],funk:['horns','wah'],rnb:['horns','strings'],reggae:['skank','melodica'],latin:['nylon','trumpet'],lofi:['softgtr','musicbox']};
 /* two-bar phrases. 0-9 climb the chord's pentatonic ladder, C chord, D two-note double stop, P power chord, - holds, . rests */
 const PHRASES={
+ mallet:['Bouncing eighths|0.3.2.3.0.3.5.3.|0.3.2.3.5.3.2.0.','Hopping riff|5.53..2.3.5.3...|5.53..2.3.2.0...','Syncopated hook|3..3..5.3..2..0.|3..3..5.7..5..3.','Interlocking|.2.3.5.3.2.3.5.3','Octave bounce|0.5.0.5.2.7.2.7.|3.8.3.8.2.7.2.7.','Call and answer|5.5.3.5.........|........2.2.0.2.','Top-line melody|7...5.3.5...3.2.|3...2.0.2.......','Sixteenth run|0235320.0235320.','Rolling sixteenths|5353202.5353202.|5353202.7575323.','Fill on the turn|................|....01235.3.5.7.'],
  pad:['Whole-bar chords|C---------------','Two-bar wash|C---------------|----------------','Half notes|C-------C-------','Breathe in|........C-------','Late entry|....C-----------','Swell and rest|C-----------....|C-----------....','Open fifths|P---------------','High shimmer|D---------------|7---------------','Slow pulse|C---....C---....','Second bar only|................|C---------------'],
  swell:['Long swells|D---------------|C---------------','Late swell|........D-------|................','Answer the singer|................|....3---4---5---','Rising line|3-------4-------|5---------------','Falling line|7-------5-------|4-------3-------','Half-note pads|C-------D-------|C-------D-------','Turnaround fill|................|........3-4-5---','Two-note lift|....D-----------|....D---5-------','Slow melody|5-----4-3-------|2-----3-5-------','Offbeat swells|..D---....D---..|..C---....D-----'],
  lead:['Long notes|5---------------|4---------------','End-of-line fill|................|........5.43.2..','Call and answer|5-.6-.7---......|................','Chop on 2 and 4|....D.......D...|....D.......D...','Lazy melody|3---..4-5-------|7---..5-3-------','Running eighths|0.1.2.3.4.5.4.3.|5.6.7.6.5.4.3.2.','Short answers|......345-......|......543-......','Double-stop slides|D-----..D-------|....D---D-------','High cry|7-------..9-8-7-|5---------------','Bouncy hook|5.5...4.3...5...|7.7...5.4...3...'],
  pick:['Forward roll|025025025025....|025025025025....','Eighth arpeggio|0.2.3.5.3.2.3.5.','Sprinkles|..........7.5...|..7.............','Tremolo chord|DDDDDDDD........|DDDDDDDD........','Lazy pattern|0---3---5---3---|0---2---5---7---','Offbeat chops|..C...C...C...C.|..C...C...C...C.','Melody pick|5..5.4.3..2.3...|7..7.5.4..3.5...','Descending bells|9---7---5---4---|................','Banjo-style roll|0350350303503503|0250250202502502','Pickup fill|................|........0.2.3.5.'],
  stab:['Ringing hits|P---------------|C---------------','Chugging eighths|P.P.P.P.P.P.P.P.','Offbeat stabs|..C...C...C...C.|..C...C...C...C.','Skank|....C.......C...|....C.......C.C.','Punches|C.....C..C......|........C.C.....','Riff|P..P..0.2.3.....|P..P..5.3.2.....','Sixteenth scratch|C.CC..C.C.CC..C.|..C.CC..C..CC.C.','End-of-bar hit|..............C.|............C.C.','Push|C-----C---------|......C-----C...','Answer lick|................|....0.2.3-2.0...']};
-for(const g in GENRE_ADDS)GENRE_ADDS[g].push('pads');
+/* every genre offers strings (String Ensemble 1) and pads, after its own two */
+for(const g in GENRE_ADDS){if(!GENRE_ADDS[g].includes('strings'))GENRE_ADDS[g].push('strings');GENRE_ADDS[g].push('pads')}
 const FAST_PHRASES=['Fast arpeggio up|0235023502350235|0235023502350235','Fast up and down|0235753202357532|0235753202357532','Fast climb|0123123423453456|4567567867897532'];
 const addId=()=>GENRE_ADDS[S.genre].includes(S.sound.extra)?S.sound.extra:GENRE_ADDS[S.genre][0];
 function addPatterns(){
@@ -749,6 +755,9 @@ function retroNote(m,t,dur,v,sound,out){
   switch(sound){
     /* bass */
     case'upright':{const g=amp(.5,.005,.7,.06);fm(f,t,stop,g,1,2.2*b,.25,.16);return}
+    case'synthbass':{ /* PD saw closing down, with a square an octave under for weight */
+      const g=amp(.34,.004,1.6,.07);morph('saw',[.95,.6,.3],[.08,.25],f,t,stop,g);
+      const sub=ac.createGain();sub.gain.value=.35;sub.connect(g);morph('square',[.6,.2],[.3],f/2,t,stop,sub);return}
     case'finger':{const g=amp(.4,.004,1.2,.05);return morph('saw',[.95,.55,.2],[.09,.3],f,t,stop,g)}
     /* keys */
     case'grand':{const g=amp(.22,.003,.8*(m<60?1.4:1),.15);fm(f,t,stop,g,1,2.4*b,.4,.7,-3);fm(f,t,stop,g,3,.9*b,.05,.18,4);return}
@@ -767,6 +776,7 @@ function retroNote(m,t,dur,v,sound,out){
     case'strings':{const g=amp(.07,.22,0,.4),lp=vcf(3200,2400,.6,1.5,g);for(const d of[-13,0,12])morph('saw',[.9,.7],[1],f,t,stop,lp,d,vib(9,5+d/20,.4));return}
     case'bells':{const g=amp(.2,.002,.9,.9);fm(f,t,stop,g,3.5,2.2,.1,1);return}
     case'vibes':{const g=amp(.22,.003,1.4,.8);fm(f,t,stop,g,4,.9,.05,.5);vib(5,5,.05)(fm(f,t,stop,g,1,.2,.01,.5));return}
+    case'xylophone':{const g=amp(.22,.002,.28,.2);fm(f,t,stop,g,3,1.6,.02,.08);return}
     case'musicbox':{const g=amp(.2,.002,.6,.8);fm(f,t,stop,g,5,1.4,.05,.25);return}
     case'horns':case'trumpet':{const g=amp(.13,.035,0,.08);for(const d of sound==='horns'?[-9,8]:[0])fm(f,t,stop,g,1,3.2*b,1.8*b,.3,d,vib(10,5.5,.3),.07);return}
     case'sax':{const g=amp(.17,.05,0,.09);fm(f,t,stop,g,1,2*b,1.5*b,.4,0,vib(16),.1);hiss(t,.08,'bandpass',900,1,v*.04,out);return}
@@ -785,7 +795,7 @@ function retroNote(m,t,dur,v,sound,out){
   for(const d of sound==='dreamgtr'||sound==='chorusgtr'?[-9,9]:sound==='mandolin'?[-5,5]:[0])morph(shape,[hi,(hi+lo)/2,lo],[dull,dull*3],f,t,stop,g,d,d?vib(7,d>0?.9:1.3,.02):null);
 }
 /* evens the voices out against each other and the drums */
-const TRIM={upright:2,finger:2.5,grand:1.35,steel:.8,fiddle:.85,eguitar:.8,strings:.65,harmonica:1.8,lead:1.45,sax:.8,vibes:.55,mandolin:.75,horns:.5,melodica:1.5,nylon:.45,trumpet:.6,softgtr:.55,pads:.85,dreamgtr:.55,chorusgtr:.6};
+const TRIM={synthbass:2,upright:2,finger:2.5,grand:1.35,steel:.8,fiddle:.85,eguitar:.8,strings:.65,harmonica:1.8,lead:1.45,sax:.8,vibes:.55,mandolin:.75,horns:.5,melodica:1.5,nylon:.45,trumpet:.6,softgtr:.55,pads:.85,dreamgtr:.55,chorusgtr:.6};
 
 function drum(lane,t,v,dest){
   if(rec){if(dest!==master||!master)rec.push({k:'drums',t,v,lane});return}
@@ -856,7 +866,7 @@ const CAN_SAMPLE=!window.claude;
 const WAF='https://surikov.github.io/';
 const FONTS=['FluidR3_GM_sf2_file','JCLive_sf2_file','SBLive_sf2']; /* tried in this order */
 /* General MIDI program for each app sound; anything not listed stays synthesized */
-const SAMPLED={steel:27,wah:28,upright:32,finger:33,grand:0,epiano:4,fiddle:110,eguitar:30,organ:18,strings:48,bells:14,harmonica:22,lead:29,sax:66,vibes:11,banjo:105,mandolin:25,horns:61,melodica:21,skank:28,dreamgtr:27,chorusgtr:27,synthlead:81,nylon:24,trumpet:56,musicbox:10,softgtr:26};
+const SAMPLED={synthbass:39,xylophone:13,steel:27,wah:28,upright:32,finger:33,grand:0,epiano:4,fiddle:110,eguitar:30,organ:18,strings:48,bells:14,harmonica:22,lead:29,sax:66,vibes:11,banjo:105,mandolin:25,horns:61,melodica:21,skank:28,dreamgtr:27,chorusgtr:27,synthlead:81,nylon:24,trumpet:56,musicbox:10,softgtr:26};
 /* synth keys and pads have a different recording in each genre (General MIDI programs, 0-based):
    4 and 5 electric pianos, 50 synth strings, 62 synth brass, 81 saw lead, 89 warm pad, 90 polysynth */
 const SYNTH_BY_GENRE={pop:90,rock:81,country:90,blues:4,jazz:4,folk:89,funk:62,rnb:5,reggae:90,latin:62,lofi:5,dreampop:90,newwave:62};
@@ -866,6 +876,8 @@ const program=s=>s==='synth'?SYNTH_BY_GENRE[S.genre]??90:s==='pads'?PAD_BY_GENRE
 const KIT808='21_FluidR3_GM_sf2_file';
 const DRUMKEYS={k:36,s:38,u:38,r:37,h:42,o:46,d:51,x:49,w:49,c:39,p:70,b:56,n:39};
 const drumKey=(lane,t,v)=>lane==='t'?(v>.75?47:43):lane==='g'?(t%.5<.25?63:64):DRUMKEYS[lane];
+/* instruments taken from a particular sound set, chosen by ear; the usual sets remain as fallbacks */
+const PICKED={p39:'Chaos_sf2_file'}; /* Synth Bass 2 */
 const presetsWAF={}; /* id -> {state:'loading'|'ready'|'failed', data} */
 let waf=null,wafScript=null,decoder=null;
 function script(url){
@@ -883,7 +895,7 @@ async function loadPreset(id){
   try{
     await playerReady();
     decoder=decoder||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
-    for(const font of is808?[KIT808]:FONTS){
+    for(const font of is808?[KIT808]:PICKED[id]?[PICKED[id],...FONTS]:FONTS){
       const stem=isDrum?n+(is808?'_':'_0_')+font:String(n*10).padStart(4,'0')+'_'+font;
       const file=(isDrum?'128'+stem:stem)+'.js',name=(isDrum?'_drum_':'_tone_')+stem;
       try{await script(WAF+'webaudiofontdata/sound/'+file)}catch(e){continue}
@@ -902,7 +914,7 @@ function neededSounds(){
   const ids=[];
   const kit=S.sound.drums==='electric'?'e':'d';
   for(const k of new Set([...Object.values(DRUMKEYS),43,47,63,64]))ids.push(kit+k);
-  for(const s of[S.sound.bass,S.sound.keys,addId()])if(program(s)!==undefined)ids.push('p'+program(s));
+  for(const s of[bassVoice(),S.sound.keys,addId()])if(program(s)!==undefined)ids.push('p'+program(s));
   return ids;
 }
 function loadSounds(){
@@ -1026,7 +1038,7 @@ function scheduleStep(){
     const bs=bp.pat.s[bar%2],ks=kp.pat.s[bar%2];
     let c=bs[s],n=length(bs,s);
     if(pos.step===0&&(c==='.'||c==='-')){c='R';n=2}
-    if(c&&c!=='.'&&c!=='-')bassNote(bassMidi(ch,c,chordAfter(sec)),t,Math.min(n,left)*step*.92,.85*human(),S.sound.bass);
+    if(c&&c!=='.'&&c!=='-')bassNote(bassMidi(ch,c,chordAfter(sec)),t,Math.min(n,left)*step*.92,.85*human(),bassVoice());
     c=ks[s];n=length(ks,s);
     /* skank styles stay off the downbeat on purpose */
     if(pos.step===0&&(c==='.'||c==='-')&&S.genre!=='reggae'){c='C';n=2}
@@ -1137,7 +1149,7 @@ const BADGES={
 const badge=k=>`<svg class="ico" viewBox="0 0 60 56" aria-hidden="true"><polygon points="${BADGES[k][0]}" transform="translate(5 5)" fill="#737985"/><polygon points="${BADGES[k][0]}" fill="var(--c)"/><g fill="none" stroke="var(--panel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${BADGES[k][1]}</g></svg>`;
 function renderBand(){
   const pr={...presets(S.genre,S.vibe),extra:addPatterns()};
-  $('band').innerHTML=INST.map(([k,n])=>{const i=S.inst[k];const sounds=k==='extra'?GENRE_ADDS[S.genre].map(v=>opt(v,ADDS[v].n,addId())):Object.entries(SOUNDS[k]).filter(([v])=>v!=='label').map(([v,l])=>opt(v,v==='electric'&&retro()?'Casio':l,S.sound[k]));i.p%=pr[k].length;const fx=fxType(k);return `<div class="strip" style="--c:var(--${k})"><label><input type="checkbox" id="${k}On" data-i="${k}" ${i.on?'checked':''}>${badge(k)}<span class="nm">${n}</span></label><select id="${k}Sound" data-i="${k}" data-f="sound" aria-label="${n} instrument">${sounds.join('')}</select><input class="vol" type="range" id="${k}Vol" data-i="${k}" data-f="vol" min="0" max="100" value="${i.vol}" aria-label="${n} volume" title="Volume"><select id="${k}Pre" data-i="${k}" data-f="p" aria-label="${n} pattern">${pr[k].map((p,j)=>opt(j,`${j+1}. ${p.n}`,i.p)).join('')}</select><select id="${k}Fx" data-i="${k}" data-f="fx" aria-label="${n} effect">${Object.entries(FX).map(([v,l])=>opt(v,l,fx)).join('')}</select><input type="range" id="${k}Amt" data-i="${k}" data-f="amt" min="0" max="100" value="${fxAmt(k)}" aria-label="${n} effect amount" title="Effect amount" ${fx==='none'?'disabled':''}></div>`}).join('');
+  $('band').innerHTML=INST.map(([k,n])=>{const i=S.inst[k];const sounds=k==='extra'?GENRE_ADDS[S.genre].map(v=>opt(v,ADDS[v].n,addId())):Object.entries(SOUNDS[k]).filter(([v])=>v!=='label').map(([v,l])=>opt(v,v==='electric'&&retro()?'Casio':v==='upright'&&SYNTH_BASS.includes(S.genre)?'Synth':l,S.sound[k]));i.p%=pr[k].length;const fx=fxType(k);return `<div class="strip" style="--c:var(--${k})"><label><input type="checkbox" id="${k}On" data-i="${k}" ${i.on?'checked':''}>${badge(k)}<span class="nm">${n}</span></label><select id="${k}Sound" data-i="${k}" data-f="sound" aria-label="${n} instrument">${sounds.join('')}</select><input class="vol" type="range" id="${k}Vol" data-i="${k}" data-f="vol" min="0" max="100" value="${i.vol}" aria-label="${n} volume" title="Volume"><select id="${k}Pre" data-i="${k}" data-f="p" aria-label="${n} pattern">${pr[k].map((p,j)=>opt(j,`${j+1}. ${p.n}`,i.p)).join('')}</select><select id="${k}Fx" data-i="${k}" data-f="fx" aria-label="${n} effect">${Object.entries(FX).map(([v,l])=>opt(v,l,fx)).join('')}</select><input type="range" id="${k}Amt" data-i="${k}" data-f="amt" min="0" max="100" value="${fxAmt(k)}" aria-label="${n} effect amount" title="Effect amount" ${fx==='none'?'disabled':''}></div>`}).join('');
 }
 function renderReverb(){
   $('rvOn').checked=S.reverb.on;$('rvBox').hidden=!S.reverb.on;$('rvAmt').value=$('rvAmtOut').value=S.reverb.amt;$('rvTone').value=$('rvToneOut').value=S.reverb.tone;$('rvSize').value=S.reverb.size;
@@ -1402,7 +1414,7 @@ function collect(){
     return{notes:rec,marks,end:nextTime};
   }finally{rec=null;({pos,nextTime,countLeft,queue}=keep);S.solo=keep.solo;S.loop=keep.loop}
 }
-const GM={upright:32,finger:33,grand:0,epiano:4,synth:90};
+const GM={synthbass:39,upright:32,finger:33,grand:0,epiano:4,synth:90};
 const GMDRUM={u:38,k:36,s:38,r:37,h:42,o:46,d:51,x:49,w:49,c:39,p:70,b:56,n:39}; /* MIDI has no snap, so it exports as a hand clap */
 function buildMidi(){
   const{notes,marks,end}=collect(),TPQ=480,tick=t=>Math.max(0,Math.round(t*S.tempo/60*TPQ));
@@ -1425,7 +1437,7 @@ function buildMidi(){
       return{at,m,off:k==='drums'?at+60:Math.max(at+30,tick(n.t+n.dur)),vel:Math.max(1,Math.min(127,Math.round(n.v*112))),sound:n.sound};
     }).sort((a,b)=>a.at-b.at);
     const ev=[[0,0,text(3,label)],[0,1,[176|chan,7,Math.round(S.inst[k].vol*1.27)]]],open={};
-    ev.push([0,1,[192|chan,k==='drums'?(S.sound.drums==='electric'?25:0):k==='extra'?ADDS[addId()].gm:GM[S.sound[k]]]]);
+    ev.push([0,1,[192|chan,k==='drums'?(S.sound.drums==='electric'?25:0):k==='extra'?ADDS[addId()].gm:GM[k==='bass'?bassVoice():S.sound[k]]]]);
     /* cut a note short if the same pitch starts again before it ends */
     for(const n of list){const prev=open[n.m];if(prev&&prev.off>n.at)prev.off=n.at;open[n.m]=n}
     for(const n of list)if(n.off>n.at)ev.push([n.at,3,[144|chan,n.m,n.vel]],[n.off,2,[128|chan,n.m,0]]);
